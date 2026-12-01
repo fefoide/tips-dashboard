@@ -12,7 +12,6 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 from sklearn.cluster import KMeans
-from sklearn.preprocessing import StandardScaler
 
 # ── 1. CONFIGURACIÓN DE LA PÁGINA ────────────────────────────
 st.set_page_config(page_title="MovieLens · Dashboard", page_icon="🎬", layout="wide")
@@ -283,7 +282,7 @@ with tab1:
         fig = px.histogram(prom_usuario, x="Rating", nbins=30,
                            hover_data={"Rating": ":.2f"},
                            labels={"Rating": "Rating promedio del usuario (1–5)"},
-                           title="Distribución del rating promedio de cada usuario")
+                           title="Rating promedio por usuario")
         fig.update_layout(yaxis_title="Usuarios (n°)")
         st.plotly_chart(estilo(fig), width="stretch")
         st.caption("El 70% de los usuarios promedia entre 3 y 4; solo el 6% es exigente "
@@ -314,19 +313,20 @@ with tab2:
                          color="mean", color_continuous_scale=ESCALA,
                          hover_data={"size": ":,", "mean": ":.2f"},
                          labels={"size": "Calificaciones (n°)", "mean": "Rating promedio"},
-                         title="Calificaciones por género y década de estreno")
+                         title="Calificaciones por género y década")
         st.plotly_chart(estilo(fig), width="stretch")
         st.caption("Comedia, acción y drama concentran el 74% de las calificaciones, "
                    "sobre todo con películas de los 90.")
 
     # Relaciones: ¿las películas más vistas son las mejor calificadas?
     por_peli = dff.groupby(["Title", "Género"])["Rating"].agg(["mean", "size"]).reset_index()
-    fig = px.scatter(por_peli[por_peli["size"] >= 20], x="size", y="mean", color="Género",
-                     hover_name="Title", hover_data={"size": ":,", "mean": ":.2f"},
-                     opacity=0.7,
+    fig = px.scatter(por_peli[por_peli["size"] >= 20], x="size", y="mean",
+                     hover_name="Title", hover_data={"size": ":,", "mean": ":.2f", "Género": True},
+                     opacity=0.6,
                      labels={"size": "Calificaciones de la película (n°)",
                              "mean": "Rating promedio (1–5)"},
                      title="Popularidad vs. calidad (películas con 20 o más calificaciones)")
+    fig.update_traces(marker_color=DORADO)
     st.plotly_chart(estilo(fig), width="stretch")
     st.caption("Relación positiva (correlación 0,38): las películas con más de 1.000 "
                "calificaciones promedian 3,89, contra 3,10 de las que tienen menos de 100, "
@@ -550,7 +550,8 @@ with tab5:
                                               "dispersion": "Dispersión (estrellas)",
                                               "Año": "Año de estreno"},
                                       title="Cada línea es una película con 20 votos o más")
-        st.plotly_chart(estilo(fig), width="stretch")
+        estilo(fig).update_layout(margin=dict(t=110, l=70, r=40))   # espacio para títulos de ejes
+        st.plotly_chart(fig, width="stretch")
         st.caption("Las líneas doradas (promedio alto) pasan por dispersión baja y años de "
                    "estreno más antiguos; las rojas (promedio bajo), por dispersión alta y "
                    "estrenos recientes. La mala nota viene con desacuerdo.")

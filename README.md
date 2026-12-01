@@ -39,9 +39,19 @@ cuántos votos tienen y cuánto desacuerdo generan? (misma pregunta del Certamen
 ## Datos
 
 Archivos originales de MovieLens 1M en `data/` (`ratings.dat`, `users.dat`, `movies.dat`),
-los mismos del Certamen 2, cargados con `@st.cache_data`. El estado de EE.UU. se obtiene de
-los 3 primeros dígitos del código postal; 18 usuarios con códigos no válidos o de fuera de
-EE.UU. quedan fuera del mapa.
+los mismos del Certamen 2, cargados una sola vez con `@st.cache_data`. `ratings.dat` pesa
+24,6 MB (bajo el límite de 25 MB), por lo que se usa completo, sin muestra.
+
+Limpieza aplicada (igual que en el Certamen 2):
+
+- La tabla de calificaciones no tiene nulos, filas duplicadas ni pares usuario-película
+  repetidos, y todas las notas están entre 1 y 5.
+- Las 177 películas del catálogo sin ningún voto quedan fuera (no se imputan).
+- Rankings y segmentación usan solo películas con **20 votos o más**: bajo ese umbral el
+  promedio no es confiable.
+- Variables derivadas: año de estreno (desde el título), primer género de cada película,
+  mes de la calificación y estado de EE.UU. (desde los 3 primeros dígitos del código postal;
+  18 usuarios con códigos no válidos o de fuera de EE.UU. quedan fuera del mapa).
 
 ## Ejecutar en local
 
@@ -57,3 +67,5 @@ streamlit run tips_app.py
 - Se agregaron los gráficos que faltaban según la pauta: coordenadas paralelas, treemap,
   coropleta con GeoJSON, radar, dispersión, histograma, mapa de calor y serie mensual.
 - Segmentación de películas del Certamen 2 llevada al dashboard: dispersión, radar, tabla de perfiles y selector.
+- Pregunta guía y hallazgos alineados con el Certamen 2; títulos de gráficos acortados y
+  tooltips personalizados con `hover_name` y `hover_data`.
