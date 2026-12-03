@@ -279,7 +279,7 @@ with tab1:
     with col2:
         # Promedio de cada usuario: ¿hay usuarios "exigentes" y "generosos"?
         prom_usuario = dff.groupby("UserID")["Rating"].mean().reset_index()
-        fig = px.histogram(prom_usuario, x="Rating", nbins=30,
+        fig = px.histogram(prom_usuario, x="Rating", nbins=10,
                            hover_data={"Rating": ":.2f"},
                            labels={"Rating": "Rating promedio del usuario (1–5)"},
                            title="Rating promedio por usuario")
